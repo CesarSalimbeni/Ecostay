@@ -349,8 +349,7 @@ class _CardReservaItemState extends State<CardReservaItem> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(titulo, style: const TextStyle(fontSize: 16, fontFamily: 'Idiqlat', fontWeight: FontWeight.w800), maxLines: 2, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 6),
@@ -361,13 +360,9 @@ class _CardReservaItemState extends State<CardReservaItem> {
           ],
         ),
         const SizedBox(height: 16),
-        GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: isMobile ? 2 : 4,
-          childAspectRatio: isMobile ? 3 : 2.5,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
+        GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: isMobile ? 2 : 4, childAspectRatio: isMobile ? 3 : 2.5,
+          mainAxisSpacing: 8, crossAxisSpacing: 8,
           children: [
             _infoColumna('Lugar', lugar),
             _infoColumna('Fecha', fechas),
@@ -384,17 +379,12 @@ class _CardReservaItemState extends State<CardReservaItem> {
   }
 
   Widget _infoColumna(String etiqueta, String valor, {bool destacar = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
       children: [
         Text(etiqueta, style: TextStyle(fontSize: 13, color: Colors.grey[600])),
         const SizedBox(height: 2),
-        Text(
-          valor, 
-          style: TextStyle(
-            fontSize: 14, 
-            fontWeight: FontWeight.w700, 
+        Text(valor, 
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, 
             color: destacar ? const Color(0xFF216A44) : Colors.black
           ),
           overflow: TextOverflow.ellipsis,
@@ -405,8 +395,7 @@ class _CardReservaItemState extends State<CardReservaItem> {
   }
 
   Widget _badgeEstado() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+    return Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(color: _obtenerColorEstado(widget.reserva.estado), borderRadius: BorderRadius.circular(20)),
       child: Text(
         _obtenerTextoEstado(widget.reserva.estado), 
