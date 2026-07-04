@@ -418,47 +418,53 @@ class _PantallaPublicacionesState extends State<PantallaPublicaciones> {
               )
             : null,
         title: esDesktop
-            ? SizedBox(
-                width: 400,
-                child: SearchBar(
-                  controller: _searchController,
-                  hintText: 'Buscar por título...', 
-                  hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
-                  leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
-                  backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
-                  elevation: const WidgetStatePropertyAll(0),
-                  onChanged: (value) {
-                    setState(() {
-                      _textoBusqueda = value;
-                    });
-                  }, 
+            ? Expanded(
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
+                  child: SearchBar(
+                    controller: _searchController,
+                    hintText: 'Buscar por título...', 
+                    hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
+                    leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
+                    backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
+                    elevation: const WidgetStatePropertyAll(0),
+                    onChanged: (value) {
+                      setState(() {
+                        _textoBusqueda = value;
+                      });
+                    }, 
+                  ),
                 ),
-              )
+            )
             : const Text('Mis Publicaciones', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [
           Padding(padding: EdgeInsets.only(right: esDesktop ? 20.0 : 10.0),
-            child: InkWell(
-              onTap: _logout,
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                child: Row(mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (esDesktop) ...[
-                      Text(widget.prestador.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, 
-                        style: const TextStyle(fontSize: 20, color: Colors.black),
+            child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
+              textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
+                borderRadius: BorderRadius.circular(8),),
+              child: InkWell(
+                onTap: _logout,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  child: Row(mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (esDesktop) ...[
+                        Text(widget.prestador.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, 
+                          style: const TextStyle(fontSize: 20, color: Colors.black),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFF216A44),
+                        backgroundImage: (widget.prestador.imagenUrl != null && widget.prestador.imagenUrl!.isNotEmpty)
+                            ? NetworkImage(widget.prestador.imagenUrl!)
+                            : null,
+                        child: (widget.prestador.imagenUrl == null || widget.prestador.imagenUrl!.isEmpty)
+                            ? const Icon(Icons.person, color: Colors.white)
+                            : null,
                       ),
-                      const SizedBox(width: 10),
                     ],
-                    CircleAvatar(
-                      backgroundColor: const Color(0xFF216A44),
-                      backgroundImage: (widget.prestador.imagenUrl != null && widget.prestador.imagenUrl!.isNotEmpty)
-                          ? NetworkImage(widget.prestador.imagenUrl!)
-                          : null,
-                      child: (widget.prestador.imagenUrl == null || widget.prestador.imagenUrl!.isEmpty)
-                          ? const Icon(Icons.person, color: Colors.white)
-                          : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -514,22 +520,25 @@ class _PantallaPublicacionesState extends State<PantallaPublicaciones> {
             children: [
               if (!esDesktop) ...[
                 // Barra de búsqueda secundaria y visible en móviles/tablets debajo del AppBar
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: SearchBar(
-                    controller: _searchController,
-                    hintText: 'Buscar por título...', 
-                    hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
-                    leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
-                    backgroundColor: WidgetStateProperty.all(Colors.white),
-                    elevation: const WidgetStatePropertyAll(1),
-                    onChanged: (value) {
-                      setState(() {
-                        _textoBusqueda = value;
-                      });
-                    }, 
+                Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Center(
+                    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200),
+                      child: SearchBar(
+                        controller: _searchController,
+                        hintText: 'Buscar por título...',
+                        hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
+                        leading: const Icon(Icons.search, color: Color(0xFF526F75)),
+                        backgroundColor: WidgetStateProperty.all(Colors.white),
+                        elevation: const WidgetStatePropertyAll(1),
+                        onChanged: (value) {
+                          setState(() {
+                            _textoBusqueda = value;
+                          });
+                        },
+                      ),
+                    ),
                   ),
-                ),
+                )
               ],
               if (esDesktop)
                 Padding(padding: const EdgeInsets.only(top: 15),

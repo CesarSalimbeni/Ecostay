@@ -126,7 +126,7 @@ class _HomeViajeroState extends State<HomeViajero> {
                 ],
               ),
               content: SizedBox(
-                width: MediaQuery.of(context).size.width * 0.85, // Ajuste fluido en móviles
+                width: MediaQuery.of(context).size.width * 0.40, // Ajuste fluido en móviles
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -285,49 +285,54 @@ class _HomeViajeroState extends State<HomeViajero> {
         actions: [
           Padding(
             padding: EdgeInsets.only(right: isMobile ? 10.0 : 20.0),
-            child: InkWell(
-              onTap: () async {
-                try {
-                  await _gestionUsuario.cerrarSesion();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Sesión cerrada con éxito')),
-                    );
-                    Navigator.pushAndRemoveUntil(context,
-                      MaterialPageRoute(builder: (context) => const PantallaInicio()),
-                      (route) => false,
-                    );
+            child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
+              textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
+                borderRadius: BorderRadius.circular(8),),
+              child: InkWell(
+                onTap: () async {
+                  try {
+                    await _gestionUsuario.cerrarSesion();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Sesión cerrada con éxito')),
+                      );
+                      Navigator.pushAndRemoveUntil(context,
+                        MaterialPageRoute(builder: (context) => const PantallaInicio()),
+                        (route) => false,
+                      );
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error al cerrar sesión: $e')),
+                      );
+                    }
                   }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error al cerrar sesión: $e')),
-                    );
-                  }
-                }
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!isMobile) ...[
-                      Text(widget.viajero.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, 
-                        style: const TextStyle(fontSize: 18, color: Colors.black),
+                },
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!isMobile) ...[
+                        Text(widget.viajero.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, 
+                          style: const TextStyle(fontSize: 18, color: Colors.black),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFF216A44),
+                        backgroundImage: widget.viajero.imagenUrl != null && widget.viajero.imagenUrl!.isNotEmpty
+                            ? NetworkImage(widget.viajero.imagenUrl!)
+                            : null,
+                        child: widget.viajero.imagenUrl == null || widget.viajero.imagenUrl!.isEmpty
+                            ? const Icon(Icons.person, color: Colors.white)
+                            : null,
                       ),
-                      const SizedBox(width: 10),
                     ],
-                    CircleAvatar(
-                      backgroundColor: const Color(0xFF216A44),
-                      backgroundImage: widget.viajero.imagenUrl != null && widget.viajero.imagenUrl!.isNotEmpty
-                          ? NetworkImage(widget.viajero.imagenUrl!)
-                          : null,
-                      child: widget.viajero.imagenUrl == null || widget.viajero.imagenUrl!.isEmpty
-                          ? const Icon(Icons.person, color: Colors.white)
-                          : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -192,16 +192,18 @@ class _PantallaReservasHState extends State<PantallaReservasH> {
               )
             : null, // Muestra el botón de hamburguesa automáticamente si no es desktop
         title: esDesktop
-            ? SizedBox(
-                width: 400,
+            ? Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
                 child: SearchBar(
-                  hintText: 'Buscar...', 
+                  hintText: 'Buscar por título...',
                   hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
-                  leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
+                  leading: const Icon(Icons.search, color: Color(0xFF526F75)),
                   backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
                   elevation: const WidgetStatePropertyAll(0),
                 ),
-              )
+              ),
+            )
             : const Text('Reservas', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [
           Padding(

@@ -311,7 +311,7 @@ class _AdminExplorarState extends State<AdminExplorar> {
           Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => PerfilAdministrador(administrador: widget.administrador)));
         },
         icon: Icon(Icons.person_outline, color: const Color(0xFF216A44), size: isVertical ? 24 : 28),
-        label: Text('Perfil', style: TextStyle(color: const Color(0xFF216A44), fontSize: fontSize, fontWeight: FontWeight.w900)),
+        label: Text('Perfil', style: TextStyle(color: const Color(0xFF216A44), fontSize: fontSize)),
       ),
     ];
   }
@@ -327,56 +327,62 @@ class _AdminExplorarState extends State<AdminExplorar> {
         backgroundColor: const Color(0xFFFFFFFF), 
         toolbarHeight: esDesktop ? 90 : 70, 
         centerTitle: esDesktop ? true : false,
+        leadingWidth: esDesktop ? 120 : null,
         leading: esDesktop 
           ? Padding(
-              padding: const EdgeInsets.only(left: 20.0),
+              padding: const EdgeInsets.only(left: 40.0),
               child: Image.asset('assets/images/logo.jpg', fit: BoxFit.contain),
             )
           : null, // Muestra el botón de menú (hamburguesa) automáticamente si hay un Drawer en móviles
         title: esDesktop 
-          ? SizedBox(
-              width: 400,
-              child: SearchBar(
-                controller: _searchController,
-                hintText: 'Buscar por título...', 
-                hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
-                leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
-                backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
-                elevation: const WidgetStatePropertyAll(0),
-                onChanged: (value) => _ejecutarBusqueda(), 
+          ? Expanded(
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
+                child: SearchBar(
+                  controller: _searchController,
+                  hintText: 'Buscar por título...', 
+                  hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
+                  leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
+                  backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
+                  elevation: const WidgetStatePropertyAll(0),
+                  onChanged: (value) => _ejecutarBusqueda(), 
+                ),
               ),
-            )
+          )
           : const Text('EcoStay Admin', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [
-          Padding(
-            padding: EdgeInsets.only(right: esDesktop ? 20.0 : 10.0),
-            child: InkWell(
-              onTap: () => _logout(context),
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (esDesktop) ...[
-                      Text(
-                        widget.administrador.nombre, 
-                        overflow: TextOverflow.ellipsis, 
-                        maxLines: 1, 
-                        style: const TextStyle(fontSize: 16, color: Colors.black),
+          Padding(padding: EdgeInsets.only(right: esDesktop ? 20.0 : 10.0),
+            child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
+              textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
+                borderRadius: BorderRadius.circular(8),),
+              child: InkWell(
+                onTap: () => _logout(context),
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (esDesktop) ...[
+                        Text(
+                          widget.administrador.nombre, 
+                          overflow: TextOverflow.ellipsis, 
+                          maxLines: 1, 
+                          style: const TextStyle(fontSize: 16, color: Colors.black),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFF216A44),
+                        backgroundImage: widget.administrador.imagenUrl != null && widget.administrador.imagenUrl!.isNotEmpty
+                            ? NetworkImage(widget.administrador.imagenUrl!)
+                            : null,
+                        child: widget.administrador.imagenUrl == null || widget.administrador.imagenUrl!.isEmpty
+                            ? const Icon(Icons.person, color: Colors.white)
+                            : null,
                       ),
-                      const SizedBox(width: 10),
                     ],
-                    CircleAvatar(
-                      backgroundColor: const Color(0xFF216A44),
-                      backgroundImage: widget.administrador.imagenUrl != null && widget.administrador.imagenUrl!.isNotEmpty
-                          ? NetworkImage(widget.administrador.imagenUrl!)
-                          : null,
-                      child: widget.administrador.imagenUrl == null || widget.administrador.imagenUrl!.isEmpty
-                          ? const Icon(Icons.person, color: Colors.white)
-                          : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -428,14 +434,14 @@ class _AdminExplorarState extends State<AdminExplorar> {
               child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
                 child: Center(
                   child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         
                         // BARRA DE FILTROS RESPONSIVA
                         Container(padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
                           child: Wrap(spacing: 12, runSpacing: 12,
-                            alignment: WrapAlignment.start, crossAxisAlignment: WrapCrossAlignment.center,
+                            alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               // Input Buscar
                               SizedBox(width: esDesktop ? 350 : double.infinity,

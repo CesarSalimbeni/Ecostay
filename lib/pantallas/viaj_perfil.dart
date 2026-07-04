@@ -141,39 +141,44 @@ class _PerfilViajeroState extends State<PerfilViajero> {
         actions: [
           Padding(
             padding: EdgeInsets.only(right: isMobile ? 10.0 : 20.0),
-            child: InkWell(
-              onTap: () async {
-                try {
-                  await _gestionUsuario.cerrarSesion();
-                  if (context.mounted) {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (context) => const PantallaInicio()),
-                      (route) => false,
-                    );
+            child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
+              textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
+                borderRadius: BorderRadius.circular(8),),
+              child: InkWell(
+                onTap: () async {
+                  try {
+                    await _gestionUsuario.cerrarSesion();
+                    if (context.mounted) {
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => const PantallaInicio()),
+                        (route) => false,
+                      );
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                    }
                   }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-                  }
-                }
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!isMobile) ...[
-                      Text(_viajeroActual.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, style: const TextStyle(fontSize: 18, color: Colors.black)),
-                      const SizedBox(width: 10),
+                },
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!isMobile) ...[
+                        Text(_viajeroActual.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, style: const TextStyle(fontSize: 18, color: Colors.black)),
+                        const SizedBox(width: 10),
+                      ],
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFF216A44),
+                        backgroundImage: _viajeroActual.imagenUrl != null && _viajeroActual.imagenUrl!.isNotEmpty ? NetworkImage(_viajeroActual.imagenUrl!) : null,
+                        child: _viajeroActual.imagenUrl == null || _viajeroActual.imagenUrl!.isEmpty ? const Icon(Icons.person, color: Colors.white) : null,
+                      ),
                     ],
-                    CircleAvatar(
-                      backgroundColor: const Color(0xFF216A44),
-                      backgroundImage: _viajeroActual.imagenUrl != null && _viajeroActual.imagenUrl!.isNotEmpty ? NetworkImage(_viajeroActual.imagenUrl!) : null,
-                      child: _viajeroActual.imagenUrl == null || _viajeroActual.imagenUrl!.isEmpty ? const Icon(Icons.person, color: Colors.white) : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

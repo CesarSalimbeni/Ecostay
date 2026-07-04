@@ -229,47 +229,54 @@ class _PerfilAnfitrionState extends State<PerfilAnfitrion> {
             )
           : null,
         title: esDesktop 
-          ? SizedBox(
-              width: 400,
-              child: SearchBar(
-                hintText: 'Buscar...', 
-                hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
-                leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
-                backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
-                elevation: const WidgetStatePropertyAll(0),
+          ? Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
+                child: SearchBar(
+                  hintText: 'Buscar por título...',
+                  hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
+                  leading: const Icon(Icons.search, color: Color(0xFF526F75)),
+                  backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
+                  elevation: const WidgetStatePropertyAll(0),
+                ),
               ),
             )
           : const Text('Mi Perfil', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [
           Padding(
             padding: EdgeInsets.only(right: esDesktop ? 20.0 : 10.0),
-            child: InkWell(
-              onTap: _logout,
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (esDesktop) ...[
-                      Text(
-                        _prestadorActual.nombre, 
-                        overflow: TextOverflow.ellipsis, 
-                        maxLines: 1, 
-                        style: const TextStyle(fontSize: 20, color: Colors.black),
+            child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
+              textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
+                borderRadius: BorderRadius.circular(8),),
+              child: InkWell(
+                onTap: _logout,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (esDesktop) ...[
+                        Text(
+                          _prestadorActual.nombre, 
+                          overflow: TextOverflow.ellipsis, 
+                          maxLines: 1, 
+                          style: const TextStyle(fontSize: 20, color: Colors.black),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFF216A44),
+                        backgroundImage: (_prestadorActual.imagenUrl != null && _prestadorActual.imagenUrl!.isNotEmpty)
+                            ? NetworkImage(_prestadorActual.imagenUrl!)
+                            : null,
+                        child: (_prestadorActual.imagenUrl == null || _prestadorActual.imagenUrl!.isEmpty)
+                            ? const Icon(Icons.person, color: Colors.white)
+                            : null,
                       ),
-                      const SizedBox(width: 10),
                     ],
-                    CircleAvatar(
-                      backgroundColor: const Color(0xFF216A44),
-                      backgroundImage: (_prestadorActual.imagenUrl != null && _prestadorActual.imagenUrl!.isNotEmpty)
-                          ? NetworkImage(_prestadorActual.imagenUrl!)
-                          : null,
-                      child: (_prestadorActual.imagenUrl == null || _prestadorActual.imagenUrl!.isEmpty)
-                          ? const Icon(Icons.person, color: Colors.white)
-                          : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -325,9 +332,9 @@ class _PerfilAnfitrionState extends State<PerfilAnfitrion> {
               ),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
+                  constraints: const BoxConstraints(maxWidth: 1000),
                   child: Container(
-                    padding: EdgeInsets.all(anchoPantalla > 600 ? 40.0 : 20.0),
+                    padding: EdgeInsets.all(anchoPantalla > 600 ? 30.0 : 20.0),
                     decoration: BoxDecoration(
                       color: Colors.white, 
                       borderRadius: BorderRadius.circular(30),
@@ -504,9 +511,6 @@ class _PerfilAnfitrionState extends State<PerfilAnfitrion> {
   }
 
   Widget _buildDivider() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 4),
-      child: Divider(color: Color(0xFFEBEBEB), thickness: 1.5),
-    );
+    return Divider(color: Color(0xFFEBEBEB), thickness: 1.5);
   }
 }

@@ -5,6 +5,7 @@ import 'package:ecostay/pantallas/anf_publicaciones.dart';
 import 'package:ecostay/pantallas/anf_reservas.dart';
 import 'package:ecostay/pantallas/anf_perfil.dart';
 import 'package:ecostay/pantallas/pag_inicio.dart';
+import 'package:ecostay/widgets/reserva_viaj_reportar.dart';
 import 'package:flutter/material.dart';
 import 'package:ecostay/models/gestion_publicacion.dart';
 import 'package:ecostay/models/publicacion.dart';
@@ -75,6 +76,22 @@ class _PantallaPubReservState extends State<PantallaPubReserv> {
     }
   }
 
+  void _abrirDialogoReportar({String? calificacionId, String? autorCalificacionId}) {
+    showDialog(
+      context: context,
+      builder: (context) => DialogoReportar(
+        reservaActual: null,
+        publicacionId: widget.publicacion.id,
+        viajeroId: widget.prestador.id,
+        calificacionId: calificacionId,
+        autorCalificacionId: autorCalificacionId,
+        onReporteEnviado: () {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reporte enviado correctamente.')));
+        },
+      ),
+    );
+  }
+
   List<Widget> _buildNavItems(BuildContext context, {bool isVertical = false}) {
     final double fontSize = isVertical ? 18 : 22;
     return [
@@ -128,47 +145,54 @@ class _PantallaPubReservState extends State<PantallaPubReserv> {
               )
             : null,
         title: esDesktop
-            ? SizedBox(
-                width: 400,
-                child: SearchBar(
-                  hintText: 'Buscar...',
-                  hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
-                  leading: const Icon(Icons.search, color: Color(0xFF526F75)),
-                  backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
-                  elevation: const WidgetStatePropertyAll(0),
+            ? Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
+                  child: SearchBar(
+                    hintText: 'Buscar por título...',
+                    hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
+                    leading: const Icon(Icons.search, color: Color(0xFF526F75)),
+                    backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
+                    elevation: const WidgetStatePropertyAll(0),
+                  ),
                 ),
               )
             : Text(widget.publicacion.titulo, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
         actions: [
           Padding(
             padding: EdgeInsets.only(right: esDesktop ? 20.0 : 10.0),
-            child: InkWell(
-              onTap: _logout,
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (esDesktop) ...[
-                      Text(
-                        widget.prestador.nombre,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                        style: const TextStyle(fontSize: 20, color: Colors.black),
+            child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
+              textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
+                borderRadius: BorderRadius.circular(8),),
+              child: InkWell(
+                onTap: _logout,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (esDesktop) ...[
+                        Text(
+                          widget.prestador.nombre,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: const TextStyle(fontSize: 20, color: Colors.black),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFF216A44),
+                        backgroundImage: (widget.prestador.imagenUrl != null && widget.prestador.imagenUrl!.isNotEmpty)
+                            ? NetworkImage(widget.prestador.imagenUrl!)
+                            : null,
+                        child: (widget.prestador.imagenUrl == null || widget.prestador.imagenUrl!.isEmpty)
+                            ? const Icon(Icons.person, color: Colors.white)
+                            : null,
                       ),
-                      const SizedBox(width: 10),
                     ],
-                    CircleAvatar(
-                      backgroundColor: const Color(0xFF216A44),
-                      backgroundImage: (widget.prestador.imagenUrl != null && widget.prestador.imagenUrl!.isNotEmpty)
-                          ? NetworkImage(widget.prestador.imagenUrl!)
-                          : null,
-                      child: (widget.prestador.imagenUrl == null || widget.prestador.imagenUrl!.isEmpty)
-                          ? const Icon(Icons.person, color: Colors.white)
-                          : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -204,191 +228,248 @@ class _PantallaPubReservState extends State<PantallaPubReserv> {
               ),
             )
           : null,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (esDesktop)
-            Padding(
-              padding: const EdgeInsets.only(top: 15),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: _buildNavItems(context),
-              ),
-            ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: esDesktop ? 40.0 : 16.0,
-                vertical: 30.0,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
-                  child: Flex(
-                    direction: anchoPantalla > 850 ? Axis.horizontal : Axis.vertical,
-                    crossAxisAlignment: anchoPantalla > 850 ? CrossAxisAlignment.start : CrossAxisAlignment.stretch,
-                    children: [
-                      // COLUMNA DETALLES DE PUBLICACIÓN
-                      Expanded(
-                        flex: anchoPantalla > 850 ? 5 : 0,
-                        child: Container(
-                          padding: EdgeInsets.all(anchoPantalla > 600 ? 30.0 : 20.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(20),
-                                child: widget.publicacion.imagenUrl != null
-                                    ? Image.network(
-                                        widget.publicacion.imagenUrl ?? '',
-                                        height: anchoPantalla > 600 ? 350 : 220,
-                                        width: double.infinity,
-                                        fit: BoxFit.cover,
-                                      )
-                                    : Container(
-                                        height: anchoPantalla > 600 ? 350 : 220,
-                                        color: Colors.grey[300],
-                                        child: const Icon(Icons.image, size: 50),
-                                      ),
-                              ),
-                              const SizedBox(height: 24),
-                              Text(
-                                widget.publicacion.titulo,
-                                style: TextStyle(
-                                  fontSize: anchoPantalla > 600 ? 32 : 24,
-                                  fontFamily: 'Idiqlat',
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  const Icon(Icons.location_on_outlined, color: Color(0xFF6E867A), size: 18),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      widget.publicacion.ubicacion,
-                                      style: const TextStyle(color: Color(0xFF6E867A), fontSize: 16),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                '\$${widget.publicacion.precio.toStringAsFixed(2)} / noche',
-                                style: const TextStyle(color: Color(0xFF216A44), fontSize: 26, fontWeight: FontWeight.w800),
-                              ),
-                              const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 16.0),
-                                child: Divider(color: Color(0xFFEBEBEB), thickness: 1.5),
-                              ),
-                              const Text(
-                                'Descripción',
-                                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                widget.publicacion.descripcion,
-                                style: const TextStyle(fontSize: 16, color: Colors.black87, height: 1.5),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      
-                      SizedBox(width: anchoPantalla > 850 ? 24 : 0, height: anchoPantalla > 850 ? 0 : 24),
-                      
-                      // COLUMNA RESEÑAS / CALIFICACIONES
-                      Expanded(
-                        flex: anchoPantalla > 850 ? 5 : 0,
-                        child: Container(
-                          padding: EdgeInsets.all(anchoPantalla > 600 ? 30.0 : 20.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Reseñas de viajeros',
-                                style: TextStyle(fontSize: 24, fontFamily: 'Idiqlat', color: Colors.black, fontWeight: FontWeight.w800),
-                              ),
-                              const SizedBox(height: 16),
-                              _cargandoCalificaciones
-                                  ? const Center(child: CircularProgressIndicator(color: Color(0xFF216A44)))
-                                  : _calificaciones.isEmpty
-                                      ? const Padding(
-                                          padding: EdgeInsets.symmetric(vertical: 40.0),
-                                          child: Center(
-                                            child: Text(
-                                              'Esta publicación aún no tiene reseñas.',
-                                              style: TextStyle(fontSize: 16, color: Colors.grey),
-                                            ),
-                                          ),
-                                        )
-                                      : ListView.builder(
-                                          shrinkWrap: true,
-                                          physics: const NeverScrollableScrollPhysics(),
-                                          itemCount: _calificaciones.length,
-                                          itemBuilder: (context, index) {
-                                            final calificacion = _calificaciones[index];
-                                            return Container(
-                                              margin: const EdgeInsets.only(bottom: 16),
-                                              padding: const EdgeInsets.all(16),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFF5F7F2),
-                                                borderRadius: BorderRadius.circular(20),
-                                              ),
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Row(
-                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                    children: [
-                                                      Flexible(
-                                                        child: Text(
-                                                          calificacion.comentario,
-                                                          style: const TextStyle(fontSize: 16, color: Colors.black),
-                                                          overflow: TextOverflow.ellipsis,
-                                                          maxLines: 3,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 8),
-                                                      Row(
-                                                        mainAxisSize: MainAxisSize.min,
-                                                        children: List.generate(5, (starIndex) {
-                                                          return Icon(
-                                                            starIndex < calificacion.puntaje ? Icons.star : Icons.star_border,
-                                                            color: Colors.amber,
-                                                            size: 20,
-                                                          );
-                                                        }),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                        ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final anchoMaximo = constraints.maxWidth;
+          final usarLayoutMovil = anchoMaximo < 950;
+          final isMobile = anchoMaximo < 768;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (esDesktop)
+                Padding(
+                  padding: const EdgeInsets.only(top: 15),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: _buildNavItems(context),
                   ),
                 ),
+
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: usarLayoutMovil ? 16 : (anchoMaximo > 1300 ? 120 : 40),
+                    vertical: 20,
+                  ),
+                  child: Center(
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 1240),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(25),
+                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(24.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            usarLayoutMovil
+                                ? _buildVerticalLayout(isMobile)
+                                : _buildHorizontalLayout(),
+
+                            const SizedBox(height: 30),
+                            const Divider(color: Color(0xFFEBEBEB), thickness: 1.5),
+                            const SizedBox(height: 15),
+
+                            Text('Reseñas', style: TextStyle(fontSize: isMobile ? 22 : 30, fontFamily: 'Idiqlat', color: Colors.black, fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 15),
+                            _buildResenasSection(isMobile),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // Vista en FILA para Escritorios/Tablets grandes
+  Widget _buildHorizontalLayout() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: SizedBox(
+            width: 320, height: 250,
+            child: _buildMainImage(),
+          ),
+        ),
+        const SizedBox(width: 24),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeaderActions(fontSize: 32),
+              const SizedBox(height: 20),
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 3,
+                childAspectRatio: 2.5,
+                children: _buildGridDetails(fontSize: 25),
+              ),
+              const SizedBox(height: 20),
+              const Text('Descripción', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black)),
+              const SizedBox(height: 8),
+              Text(widget.publicacion.descripcion, style: const TextStyle(fontSize: 16, color: Colors.black87, height: 1.5)),
+            ],
+          ),
+        )
+      ],
+    );
+  }
+
+  // Vista en COLUMNA para Teléfonos o pantallas chicas
+  Widget _buildVerticalLayout(bool isMobile) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: SizedBox(
+            width: double.infinity, height: 220,
+            child: _buildMainImage(),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _buildHeaderActions(fontSize: isMobile ? 24 : 32),
+        const SizedBox(height: 16),
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: isMobile ? 1 : 2,
+          childAspectRatio: isMobile ? 5 : 4,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          children: _buildGridDetails(fontSize: isMobile ? 16 : 20),
+        ),
+        const SizedBox(height: 20),
+        const Text('Descripción', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black)),
+        const SizedBox(height: 8),
+        Text(widget.publicacion.descripcion, style: const TextStyle(fontSize: 16, color: Colors.black87, height: 1.5)),
+      ],
+    );
+  }
+
+  Widget _buildMainImage() {
+    return widget.publicacion.imagenUrl != null && widget.publicacion.imagenUrl!.isNotEmpty
+        ? Image.network(
+            widget.publicacion.imagenUrl!,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => Container(color: Colors.grey[300], child: const Icon(Icons.image, size: 50)),
+          )
+        : Container(color: Colors.grey[300], child: const Icon(Icons.image, size: 50));
+  }
+
+  // Sin botón de reporte a nivel de publicación (vista del propio anfitrión); solo el título
+  Widget _buildHeaderActions({required double fontSize}) {
+    return Text(
+      widget.publicacion.titulo,
+      style: TextStyle(fontFamily: 'Idiqlat', fontSize: fontSize, fontWeight: FontWeight.w800),
+      overflow: TextOverflow.ellipsis, maxLines: 2,
+    );
+  }
+
+  List<Widget> _buildGridDetails({required double fontSize}) {
+    return [
+      _infoTile('Lugar: ${widget.publicacion.ubicacion}', fontSize),
+      _infoTile('Estilo: ${widget.publicacion.estilo}', fontSize),
+      _infoTile('Anfitrión: ${widget.publicacion.nombreAnfitrion}', fontSize),
+      Row(
+        children: [
+          Icon(Icons.star, color: Colors.amber, size: fontSize + 2),
+          const SizedBox(width: 6),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Rating: ${widget.publicacion.calificacionPromedio.toStringAsFixed(1)}',
+                style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.bold),
+                maxLines: 1,
               ),
             ),
           ),
         ],
       ),
+      _infoTile('Cupos: ${widget.publicacion.cuposActual} / ${widget.publicacion.cuposMax}', fontSize),
+      _infoTile('Precio: \$${widget.publicacion.precio.toStringAsFixed(0)}', fontSize, color: const Color(0xFF216A44)),
+    ];
+  }
+
+  Widget _infoTile(String text, double fontSize, {Color? color}) {
+    return Padding(
+      padding: const EdgeInsets.all(10.0),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          text,
+          style: TextStyle(fontSize: fontSize, color: color, fontWeight: color != null ? FontWeight.bold : FontWeight.normal),
+          maxLines: 1,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResenasSection(bool isMobile) {
+    if (_cargandoCalificaciones) {
+      return const Center(child: CircularProgressIndicator(color: Color(0xFF216A44)));
+    }
+    if (_calificaciones.isEmpty) {
+      return Text('Esta publicación aún no tiene reseñas.', style: TextStyle(fontSize: isMobile ? 14 : 18, color: Colors.grey));
+    }
+
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: _calificaciones.length,
+      itemBuilder: (context, index) {
+        final calificacion = _calificaciones[index];
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10.0),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: const Color(0xFFF9FBF7), borderRadius: BorderRadius.circular(14)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.account_circle, color: Color(0xFF216A44), size: 32),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(calificacion.nombreUsuario, style: TextStyle(fontSize: isMobile ? 15 : 18, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 4),
+                      Text(calificacion.comentario, style: TextStyle(fontSize: isMobile ? 14 : 16, color: Colors.black87)),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: List.generate(5, (starIndex) {
+                          return Icon(starIndex < calificacion.puntaje ? Icons.star : Icons.star_border, color: Colors.amber, size: 16);
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.flag_outlined, color: Colors.redAccent, size: 20),
+                  tooltip: 'Reportar Comentario',
+                  onPressed: () => _abrirDialogoReportar(calificacionId: calificacion.id, autorCalificacionId: calificacion.usuarioId),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -47,41 +47,46 @@ class PantallaMisReservas extends StatelessWidget {
         actions: [
           Padding(
             padding: EdgeInsets.only(right: isMobile ? 10.0 : 20.0),
-            child: InkWell(
-              onTap: () async {
-                try {
-                  await _gestionUsuario.cerrarSesion();
-                  if (context.mounted) {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (context) => const PantallaInicio()),
-                      (route) => false,
-                    );
+            child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
+              textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
+                borderRadius: BorderRadius.circular(8),),
+              child: InkWell(
+                onTap: () async {
+                  try {
+                    await _gestionUsuario.cerrarSesion();
+                    if (context.mounted) {
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => const PantallaInicio()),
+                        (route) => false,
+                      );
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error al cerrar sesión: $e')),
+                      );
+                    }
                   }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error al cerrar sesión: $e')),
-                    );
-                  }
-                }
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!isMobile) ...[
-                      Text(viajero.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, style: const TextStyle(fontSize: 18, color: Colors.black)),
-                      const SizedBox(width: 10),
+                },
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!isMobile) ...[
+                        Text(viajero.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, style: const TextStyle(fontSize: 18, color: Colors.black)),
+                        const SizedBox(width: 10),
+                      ],
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFF216A44),
+                        backgroundImage: viajero.imagenUrl != null && viajero.imagenUrl!.isNotEmpty ? NetworkImage(viajero.imagenUrl!) : null,
+                        child: viajero.imagenUrl == null || viajero.imagenUrl!.isEmpty ? const Icon(Icons.person, color: Colors.white) : null,
+                      ),
                     ],
-                    CircleAvatar(
-                      backgroundColor: const Color(0xFF216A44),
-                      backgroundImage: viajero.imagenUrl != null && viajero.imagenUrl!.isNotEmpty ? NetworkImage(viajero.imagenUrl!) : null,
-                      child: viajero.imagenUrl == null || viajero.imagenUrl!.isEmpty ? const Icon(Icons.person, color: Colors.white) : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -322,11 +327,11 @@ class _CardReservaItemState extends State<CardReservaItem> {
           ),
         ),
         const SizedBox(width: 20),
-        Column(
+        Row(
           children: [
             _badgeEstado(),
-            const SizedBox(height: 12),
-            _buildAcciones(vertical: false)
+            const SizedBox(width: 12),
+            _buildAcciones(vertical: true)
           ],
         )
       ],
@@ -379,18 +384,22 @@ class _CardReservaItemState extends State<CardReservaItem> {
   }
 
   Widget _infoColumna(String etiqueta, String valor, {bool destacar = false}) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(etiqueta, style: TextStyle(fontSize: 13, color: Colors.grey[600])),
-        const SizedBox(height: 2),
-        Text(valor, 
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, 
-            color: destacar ? const Color(0xFF216A44) : Colors.black
+    return Flexible(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(etiqueta, style: TextStyle(fontSize: 22, color: Colors.grey[600])),
+          const SizedBox(height: 2),
+          FittedBox(fit: BoxFit.scaleDown,
+            child: Text(valor, 
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, 
+                color: destacar ? const Color(0xFF216A44) : Colors.black
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
-          overflow: TextOverflow.ellipsis,
-          maxLines: 1,
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -424,7 +433,7 @@ class _CardReservaItemState extends State<CardReservaItem> {
           foregroundColor: Colors.black,
           side: const BorderSide(color: Colors.black),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          minimumSize: vertical ? const Size(double.infinity, 40) : const Size(130, 40)
+          minimumSize: const Size(130, 40),
         ),
       ),
       if (vertical) const SizedBox(height: 8) else const SizedBox(width: 8),
@@ -446,13 +455,13 @@ class _CardReservaItemState extends State<CardReservaItem> {
         style: FilledButton.styleFrom(
           backgroundColor: const Color(0xFF216A44),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          minimumSize: vertical ? const Size(double.infinity, 40) : const Size(130, 40)
+          minimumSize: const Size(130, 40),
         ),
       )
     ];
 
     return vertical 
-        ? Column(children: botones) 
+        ? Column(crossAxisAlignment: CrossAxisAlignment.end, children: botones) 
         : Row(mainAxisAlignment: MainAxisAlignment.end, children: botones);
   }
 }

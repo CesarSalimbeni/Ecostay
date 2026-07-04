@@ -130,6 +130,7 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
         backgroundColor: const Color(0xFFFFFFFF), 
         toolbarHeight: esDesktop ? 90 : 70, 
         centerTitle: esDesktop ? true : false,
+        leadingWidth: esDesktop ? 120 : null,
         leading: esDesktop 
           ? Padding(
               padding: const EdgeInsets.only(left: 40.0),
@@ -137,47 +138,54 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
             )
           : null,
         title: esDesktop 
-          ? SizedBox(
-              width: 400,
-              child: SearchBar(
-                hintText: 'Buscar...', 
-                hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
-                leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
-                backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
-                elevation: const WidgetStatePropertyAll(0),
+          ? Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
+                child: SearchBar(
+                  hintText: 'Buscar...', 
+                  hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
+                  leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
+                  backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
+                  elevation: const WidgetStatePropertyAll(0),
+                ),
               ),
             )
           : const Text('Detalle de Publicación', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [
           Padding(
             padding: EdgeInsets.only(right: esDesktop ? 20.0 : 10.0),
-            child: InkWell(
-              onTap: () => _logout(context),
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (esDesktop) ...[
-                      Text(
-                        widget.administrador.nombre, 
-                        overflow: TextOverflow.ellipsis, 
-                        maxLines: 1, 
-                        style: const TextStyle(fontSize: 16, color: Colors.black),
+            child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
+              textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
+                borderRadius: BorderRadius.circular(8),),
+              child: InkWell(
+                onTap: () => _logout(context),
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (esDesktop) ...[
+                        Text(
+                          widget.administrador.nombre, 
+                          overflow: TextOverflow.ellipsis, 
+                          maxLines: 1, 
+                          style: const TextStyle(fontSize: 16, color: Colors.black),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFF216A44),
+                        backgroundImage: widget.administrador.imagenUrl != null && widget.administrador.imagenUrl!.isNotEmpty
+                            ? NetworkImage(widget.administrador.imagenUrl!)
+                            : null,
+                        child: widget.administrador.imagenUrl == null || widget.administrador.imagenUrl!.isEmpty
+                            ? const Icon(Icons.person, color: Colors.white)
+                            : null,
                       ),
-                      const SizedBox(width: 10),
                     ],
-                    CircleAvatar(
-                      backgroundColor: const Color(0xFF216A44),
-                      backgroundImage: widget.administrador.imagenUrl != null && widget.administrador.imagenUrl!.isNotEmpty
-                          ? NetworkImage(widget.administrador.imagenUrl!)
-                          : null,
-                      child: widget.administrador.imagenUrl == null || widget.administrador.imagenUrl!.isEmpty
-                          ? const Icon(Icons.person, color: Colors.white)
-                          : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -235,7 +243,7 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1240),
                   child: Container(
-                    padding: EdgeInsets.all(anchoPantalla > 600 ? 30.0 : 16.0),
+                    padding: EdgeInsets.all(anchoPantalla > 600 ? 36.0 : 20.0),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFFFFF), 
                       borderRadius: BorderRadius.circular(25),
@@ -256,8 +264,8 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
                           crossAxisAlignment: anchoPantalla > 800 ? CrossAxisAlignment.start : CrossAxisAlignment.stretch,
                           children: [
                             Container(
-                              width: anchoPantalla > 800 ? 300 : double.infinity, 
-                              height: anchoPantalla > 800 ? 250 : 220, 
+                              width: anchoPantalla > 800 ? 320 : double.infinity, 
+                              height: anchoPantalla > 800 ? 260 : 220, 
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20), 
                                 image: DecorationImage(
@@ -268,7 +276,7 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
                                 ),
                               ),
                             ),
-                            SizedBox(width: anchoPantalla > 800 ? 25 : 0, height: anchoPantalla > 800 ? 0 : 20),
+                            SizedBox(width: anchoPantalla > 800 ? 40 : 0, height: anchoPantalla > 800 ? 0 : 24),
                             
                             // INFO DE LA PUBLICACIÓN
                             Expanded(
@@ -286,43 +294,46 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 2,
                                   ),
-                                  const SizedBox(height: 15),
+                                  const SizedBox(height: 24),
                                   Flex(
                                     direction: anchoPantalla > 600 ? Axis.horizontal : Axis.vertical,
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    crossAxisAlignment: anchoPantalla > 600 ? CrossAxisAlignment.start : CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Expanded(
                                         flex: anchoPantalla > 600 ? 1 : 0,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start, 
-                                          children: [
-                                            Text(
-                                              'Lugar: ${widget.publicacion.ubicacion}', 
-                                              style: TextStyle(fontSize: anchoPantalla > 600 ? 22 : 18), 
-                                              overflow: TextOverflow.ellipsis, 
-                                              maxLines: 2,
-                                            ),
-                                            const SizedBox(height: 10),
-                                            Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Text('Rating: ', style: TextStyle(fontSize: anchoPantalla > 600 ? 22 : 18)),
-                                                const Icon(Icons.star, color: Colors.amber, size: 26),
-                                                Text(
-                                                  ' ${widget.publicacion.calificacionPromedio.toStringAsFixed(1)}', 
-                                                  style: TextStyle(fontSize: anchoPantalla > 600 ? 22 : 18, fontWeight: FontWeight.bold),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(right: 12.0),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start, 
+                                            children: [
+                                              Text(
+                                                'Lugar: ${widget.publicacion.ubicacion}', 
+                                                style: TextStyle(fontSize: anchoPantalla > 600 ? 22 : 18), 
+                                                overflow: TextOverflow.ellipsis, 
+                                                maxLines: 2,
+                                              ),
+                                              const SizedBox(height: 18),
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text('Rating: ', style: TextStyle(fontSize: anchoPantalla > 600 ? 22 : 18)),
+                                                  const Icon(Icons.star, color: Colors.amber, size: 26),
+                                                  Text(
+                                                    ' ${widget.publicacion.calificacionPromedio.toStringAsFixed(1)}', 
+                                                    style: TextStyle(fontSize: anchoPantalla > 600 ? 22 : 18, fontWeight: FontWeight.bold),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                      if (anchoPantalla <= 600) const SizedBox(height: 12),
+                                      if (anchoPantalla <= 600) const SizedBox(height: 20),
                                       Expanded(
                                         flex: anchoPantalla > 600 ? 1 : 0,
                                         child: Padding(
-                                          padding: EdgeInsets.only(left: anchoPantalla > 600 ? 16.0 : 0.0),
+                                          padding: EdgeInsets.only(left: anchoPantalla > 600 ? 24.0 : 0.0),
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start, 
                                             children: [
@@ -332,7 +343,7 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
                                                 overflow: TextOverflow.ellipsis, 
                                                 maxLines: 2,
                                               ),
-                                              const SizedBox(height: 10),
+                                              const SizedBox(height: 18),
                                               Text(
                                                 'Precio: \$${widget.publicacion.precio.toStringAsFixed(0)}', 
                                                 style: TextStyle(fontSize: anchoPantalla > 600 ? 22 : 18, fontWeight: FontWeight.w600), 
@@ -351,9 +362,9 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
                           ],
                         ),
                         
-                        const SizedBox(height: 35),
+                        const SizedBox(height: 40),
                         const Divider(color: Color(0xFFF0F2EE), thickness: 1.5),
-                        const SizedBox(height: 15),
+                        const SizedBox(height: 20),
 
                         // TÍTULO DE RESEÑAS
                         Text(

@@ -179,37 +179,42 @@ class _PantallaReservaState extends State<PantallaReserva> {
         actions: [
           Padding(
             padding: EdgeInsets.only(right: isMobile ? 10.0 : 20.0),
-            child: InkWell(
-              onTap: () async {
-                try {
-                  await _gestionUsuario.cerrarSesion();
-                  if (context.mounted) {
-                    Navigator.pushAndRemoveUntil(context,
-                      MaterialPageRoute(builder: (context) => const PantallaInicio()), (route) => false,
-                    );
+            child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
+              textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
+                borderRadius: BorderRadius.circular(8),),
+              child: InkWell(
+                onTap: () async {
+                  try {
+                    await _gestionUsuario.cerrarSesion();
+                    if (context.mounted) {
+                      Navigator.pushAndRemoveUntil(context,
+                        MaterialPageRoute(builder: (context) => const PantallaInicio()), (route) => false,
+                      );
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                    }
                   }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-                  }
-                }
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!isMobile) ...[
-                      Text(widget.viajero.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, style: const TextStyle(fontSize: 18, color: Colors.black)),
-                      const SizedBox(width: 10),
+                },
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!isMobile) ...[
+                        Text(widget.viajero.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, style: const TextStyle(fontSize: 18, color: Colors.black)),
+                        const SizedBox(width: 10),
+                      ],
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFF216A44),
+                        backgroundImage: widget.viajero.imagenUrl != null && widget.viajero.imagenUrl!.isNotEmpty ? NetworkImage(widget.viajero.imagenUrl!) : null,
+                        child: widget.viajero.imagenUrl == null || widget.viajero.imagenUrl!.isEmpty ? const Icon(Icons.person, color: Colors.white) : null,
+                      ),
                     ],
-                    CircleAvatar(
-                      backgroundColor: const Color(0xFF216A44),
-                      backgroundImage: widget.viajero.imagenUrl != null && widget.viajero.imagenUrl!.isNotEmpty ? NetworkImage(widget.viajero.imagenUrl!) : null,
-                      child: widget.viajero.imagenUrl == null || widget.viajero.imagenUrl!.isEmpty ? const Icon(Icons.person, color: Colors.white) : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -314,7 +319,7 @@ class _PantallaReservaState extends State<PantallaReserva> {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisCount: 3,
                 childAspectRatio: 2.5,
-                children: _buildGridDetails(fontSize: 20),
+                children: _buildGridDetails(fontSize: 25),
               ),
               const SizedBox(height: 20),
               Align(alignment: Alignment.centerRight, child: _buildActionButton(fontSize: 20)),
@@ -385,31 +390,39 @@ class _PantallaReservaState extends State<PantallaReserva> {
   }
 
   List<Widget> _buildGridDetails({required double fontSize}) {
-    return [
-      _infoTile(Icons.location_on, 'Lugar: ${widget.publicacion.ubicacion}', fontSize),
-      _infoTile(Icons.style, 'Estilo: ${widget.publicacion.estilo}', fontSize),
-      _infoTile(Icons.person, 'Anfitrión: ${widget.publicacion.nombreAnfitrion}', fontSize),
-      Row(
-        children: [
-          Icon(Icons.star, color: Colors.amber, size: fontSize + 2),
-          const SizedBox(width: 6),
-          Expanded(child: Text('Rating: ${widget.publicacion.calificacionPromedio.toStringAsFixed(1)}', style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis)),
-        ],
-      ),
-      _infoTile(Icons.people, 'Cupos: ${widget.publicacion.cuposActual} / ${widget.publicacion.cuposMax}', fontSize),
-      _infoTile(Icons.attach_money, 'Precio: \$${widget.publicacion.precio.toStringAsFixed(0)}', fontSize, color: const Color(0xFF216A44)),
-    ];
-  }
-
-  Widget _infoTile(IconData icon, String text, double fontSize, {Color? color}) {
-    return Row(
+  return [
+    _infoTile('Lugar: ${widget.publicacion.ubicacion}', fontSize),
+    _infoTile('Estilo: ${widget.publicacion.estilo}', fontSize),
+    _infoTile('Anfitrión: ${widget.publicacion.nombreAnfitrion}', fontSize),
+    Row(
       children: [
-        Icon(icon, color: color ?? Colors.grey[700], size: fontSize + 2),
+        Icon(Icons.star, color: Colors.amber, size: fontSize + 2),
         const SizedBox(width: 6),
-        Expanded(child: Text(text, style: TextStyle(fontSize: fontSize, color: color, fontWeight: color != null ? FontWeight.bold : FontWeight.normal), overflow: TextOverflow.ellipsis)),
+        Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+            child: Text('Rating: ${widget.publicacion.calificacionPromedio.toStringAsFixed(1)}',
+              style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.bold), maxLines: 1,
+            ),
+          ),
+        ),
       ],
-    );
-  }
+    ),
+    _infoTile('Cupos: ${widget.publicacion.cuposActual} / ${widget.publicacion.cuposMax}', fontSize),
+    _infoTile('Precio: \$${widget.publicacion.precio.toStringAsFixed(0)}', fontSize, color: const Color(0xFF216A44)),
+  ];
+}
+
+Widget _infoTile(String text, double fontSize, {Color? color}) {
+  return Padding(
+    padding: const EdgeInsets.all(10.0),
+    child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+      child: Text(text, style: TextStyle(fontSize: fontSize, color: color,
+          fontWeight: color != null ? FontWeight.bold : FontWeight.normal,
+        ),
+        maxLines: 1,
+      ),
+    ),
+  );
+}
 
   Widget _buildActionButton({required double fontSize}) {
     return FilledButton(

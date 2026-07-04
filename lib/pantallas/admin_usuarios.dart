@@ -127,9 +127,10 @@ class _AdminUsuariosState extends State<AdminUsuarios> {
       child: Scaffold(
         backgroundColor: ColorPalette.bg,
         appBar: AppBar(
-          backgroundColor: const Color(0xFFFFFFFF),
-          toolbarHeight: esDesktop ? 90 : 70,
+          backgroundColor: const Color(0xFFFFFFFF), 
+          toolbarHeight: esDesktop ? 90 : 70, 
           centerTitle: esDesktop ? true : false,
+          leadingWidth: esDesktop ? 120 : null,
           leading: esDesktop 
             ? Padding(
                 padding: const EdgeInsets.only(left: 40.0),
@@ -137,47 +138,54 @@ class _AdminUsuariosState extends State<AdminUsuarios> {
               )
             : null,
           title: esDesktop
-            ? SizedBox(
-                width: 400,
+            ? Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
                 child: SearchBar(
-                  hintText: 'Buscar...',
+                  hintText: 'Buscar...', 
                   hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
-                  leading: const Icon(Icons.search, color: Color(0xFF526F75)),
+                  leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
                   backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
                   elevation: const WidgetStatePropertyAll(0),
                 ),
-              )
+              ),
+            )
             : const Text('Gestión de Usuarios', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
           actions: [
             Padding(
               padding: EdgeInsets.only(right: esDesktop ? 20.0 : 10.0),
-              child: InkWell(
-                onTap: () => _logout(context),
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (esDesktop) ...[
-                        Text(
-                          widget.administrador.nombre,
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                          style: const TextStyle(fontSize: 16, color: Colors.black),
+              child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
+              textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
+                borderRadius: BorderRadius.circular(8),),
+                child: InkWell(
+                  onTap: () => _logout(context),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (esDesktop) ...[
+                          Text(
+                            widget.administrador.nombre,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: const TextStyle(fontSize: 16, color: Colors.black),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        CircleAvatar(
+                          backgroundColor: const Color(0xFF216A44),
+                          backgroundImage: widget.administrador.imagenUrl != null && widget.administrador.imagenUrl!.isNotEmpty
+                              ? NetworkImage(widget.administrador.imagenUrl!)
+                              : null,
+                          child: widget.administrador.imagenUrl == null || widget.administrador.imagenUrl!.isEmpty
+                              ? const Icon(Icons.person, color: Colors.white)
+                              : null,
                         ),
-                        const SizedBox(width: 10),
                       ],
-                      CircleAvatar(
-                        backgroundColor: const Color(0xFF216A44),
-                        backgroundImage: widget.administrador.imagenUrl != null && widget.administrador.imagenUrl!.isNotEmpty
-                            ? NetworkImage(widget.administrador.imagenUrl!)
-                            : null,
-                        child: widget.administrador.imagenUrl == null || widget.administrador.imagenUrl!.isEmpty
-                            ? const Icon(Icons.person, color: Colors.white)
-                            : null,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
