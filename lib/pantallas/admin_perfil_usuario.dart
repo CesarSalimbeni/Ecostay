@@ -177,8 +177,7 @@ class _PerfilUsuarioState extends State<PerfilUsuario> {
             )
           : null,
         title: esDesktop
-          ? Expanded(
-              child: ConstrainedBox(
+          ? ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
                 child: SearchBar(
                   hintText: 'Buscar...', 
@@ -187,8 +186,7 @@ class _PerfilUsuarioState extends State<PerfilUsuario> {
                   backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
                   elevation: const WidgetStatePropertyAll(0),
                 ),
-              ),
-            )
+              )
           : const Text('Detalle de Usuario', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [
           Padding(

@@ -138,8 +138,7 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
             )
           : null,
         title: esDesktop 
-          ? Expanded(
-              child: ConstrainedBox(
+          ? ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
                 child: SearchBar(
                   hintText: 'Buscar...', 
@@ -148,7 +147,6 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
                   backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
                   elevation: const WidgetStatePropertyAll(0),
                 ),
-              ),
             )
           : const Text('Detalle de Publicación', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [

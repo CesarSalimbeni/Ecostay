@@ -189,8 +189,7 @@ class _HomeAnfitrionState extends State<HomeAnfitrion> {
             )
           : null,
         title: esDesktop 
-          ? Expanded(
-              child: ConstrainedBox(
+          ? ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
                 child: SearchBar(
                   hintText: 'Buscar por título...',
@@ -199,7 +198,6 @@ class _HomeAnfitrionState extends State<HomeAnfitrion> {
                   backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
                   elevation: const WidgetStatePropertyAll(0),
                 ),
-              ),
             )
           : const Text('Dashboard Anfitrión', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [

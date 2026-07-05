@@ -418,8 +418,7 @@ class _PantallaPublicacionesState extends State<PantallaPublicaciones> {
               )
             : null,
         title: esDesktop
-            ? Expanded(
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
+            ? ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
                   child: SearchBar(
                     controller: _searchController,
                     hintText: 'Buscar por título...', 
@@ -432,7 +431,6 @@ class _PantallaPublicacionesState extends State<PantallaPublicaciones> {
                         _textoBusqueda = value;
                       });
                     }, 
-                  ),
                 ),
             )
             : const Text('Mis Publicaciones', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),

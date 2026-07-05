@@ -335,8 +335,7 @@ class _AdminExplorarState extends State<AdminExplorar> {
             )
           : null, // Muestra el botón de menú (hamburguesa) automáticamente si hay un Drawer en móviles
         title: esDesktop 
-          ? Expanded(
-            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
+          ? ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
                 child: SearchBar(
                   controller: _searchController,
                   hintText: 'Buscar por título...', 
@@ -346,7 +345,6 @@ class _AdminExplorarState extends State<AdminExplorar> {
                   elevation: const WidgetStatePropertyAll(0),
                   onChanged: (value) => _ejecutarBusqueda(), 
                 ),
-              ),
           )
           : const Text('EcoStay Admin', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [

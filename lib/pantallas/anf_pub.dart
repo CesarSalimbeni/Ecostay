@@ -145,8 +145,7 @@ class _PantallaPubReservState extends State<PantallaPubReserv> {
               )
             : null,
         title: esDesktop
-            ? Expanded(
-                child: ConstrainedBox(
+            ? ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
                   child: SearchBar(
                     hintText: 'Buscar por título...',
@@ -155,7 +154,6 @@ class _PantallaPubReservState extends State<PantallaPubReserv> {
                     backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
                     elevation: const WidgetStatePropertyAll(0),
                   ),
-                ),
               )
             : Text(widget.publicacion.titulo, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
         actions: [

@@ -233,8 +233,8 @@ class _PantallaRegistroState extends State<PantallaRegistro> {
                       spacing: 12,
                       runSpacing: 12,
                       children: [
-                        Flexible(
-                          child: Text(
+
+                          Text(
                             'Crea tu cuenta de Ecostay',
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -243,7 +243,6 @@ class _PantallaRegistroState extends State<PantallaRegistro> {
                               fontSize: isCompact ? 24 : 30,
                             ),
                           ),
-                        ),
                         const CircleAvatar(
                           backgroundImage: AssetImage('assets/images/logo.jpg'),
                           radius: 34,

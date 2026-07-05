@@ -301,8 +301,7 @@ class _AdminModeracionState extends State<AdminModeracion> {
             )
           : null, // Muestra el botón de menú Hamburguesa en móviles automáticamente si hay drawer
         title: esDesktop 
-          ? Expanded(
-              child: ConstrainedBox(
+          ? ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
                 child: SearchBar(
                   hintText: 'Buscar...', 
@@ -311,7 +310,6 @@ class _AdminModeracionState extends State<AdminModeracion> {
                   backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
                   elevation: const WidgetStatePropertyAll(0),
                 ),
-              ),
             )
           : const Text('EcoStay Moderación', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [
