@@ -8,6 +8,8 @@ on:
 # Permisos necesarios para escribir en GitHub Pages
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   build-and-deploy:
