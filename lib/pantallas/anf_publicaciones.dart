@@ -306,7 +306,7 @@ class _PantallaPublicacionesState extends State<PantallaPublicaciones> {
                         'precio': double.parse(precioController.text),
                         'ubicacion': ubicacionController.text,
                         'politicaCancelacion': policancelacionController.text,
-                        'transporte': transporteDisponible,
+                        'disponibilidadtransporte': transporteDisponible,
                         'estilo': estiloFinal,
                         'cuposMax': cuposMax,
                       }
