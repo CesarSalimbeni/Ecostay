@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-
+//Este es el grafico para el prestador de servicios.
 class GraficoPrestadorWidget extends StatefulWidget {
   // 1. Agregamos el parámetro requerido al constructor
   final Map<int, double> datosHistoricos;
