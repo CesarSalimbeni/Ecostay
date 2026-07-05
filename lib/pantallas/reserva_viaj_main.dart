@@ -322,6 +322,10 @@ class _PantallaReservaState extends State<PantallaReserva> {
                 children: _buildGridDetails(fontSize: 25),
               ),
               const SizedBox(height: 20),
+              const Text('Descripción', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black)),
+              const SizedBox(height: 8),
+              Text(widget.publicacion.descripcion, style: const TextStyle(fontSize: 16, color: Colors.black87, height: 1.5)),
+              const SizedBox(height: 20),
               Align(alignment: Alignment.centerRight, child: _buildActionButton(fontSize: 20)),
             ],
           ),
@@ -354,6 +358,10 @@ class _PantallaReservaState extends State<PantallaReserva> {
           crossAxisSpacing: 8,
           children: _buildGridDetails(fontSize: isMobile ? 16 : 20),
         ),
+        const SizedBox(height: 20),
+        const Text('Descripción', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black)),
+        const SizedBox(height: 8),
+        Text(widget.publicacion.descripcion, style: const TextStyle(fontSize: 15, color: Colors.black87, height: 1.5)),
         const SizedBox(height: 24),
         SizedBox(width: double.infinity, child: _buildActionButton(fontSize: 18)),
       ],
@@ -370,22 +378,63 @@ class _PantallaReservaState extends State<PantallaReserva> {
   }
 
   Widget _buildHeaderActions({required double fontSize, required double iconSize}) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Text(
-            widget.publicacion.titulo,
-            style: TextStyle(fontFamily: 'Idiqlat', fontSize: fontSize, fontWeight: FontWeight.w800),
-            overflow: TextOverflow.ellipsis, maxLines: 2,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.publicacion.titulo,
+                style: TextStyle(fontFamily: 'Idiqlat', fontSize: fontSize, fontWeight: FontWeight.w800),
+                overflow: TextOverflow.ellipsis, maxLines: 2,
+              ),
+            ),
+            if (_reservaActual != null && _reservaActual!.estado == EstadoReserva.COMPLETADA)
+              _generandoPdf
+                  ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Color(0xFF216A44), strokeWidth: 2))
+                  : IconButton(icon: Icon(Icons.description, color: const Color(0xFF216A44), size: iconSize), tooltip: 'Comprobante', onPressed: _descargarComprobante),
+            if (_reservaActual != null)
+              IconButton(icon: Icon(Icons.flag_outlined, color: Colors.redAccent, size: iconSize), tooltip: 'Reportar Publicación', onPressed: () => _abrirDialogoReportar()),
+          ],
         ),
-        if (_reservaActual != null && _reservaActual!.estado == EstadoReserva.COMPLETADA)
-          _generandoPdf
-              ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Color(0xFF216A44), strokeWidth: 2))
-              : IconButton(icon: Icon(Icons.description, color: const Color(0xFF216A44), size: iconSize), tooltip: 'Comprobante', onPressed: _descargarComprobante),
-        if (_reservaActual != null)
-          IconButton(icon: Icon(Icons.flag_outlined, color: Colors.redAccent, size: iconSize), tooltip: 'Reportar Publicación', onPressed: () => _abrirDialogoReportar()),
+        const SizedBox(height: 8),
+        _buildTransporteBadge(),
       ],
+    );
+  }
+
+  Widget _buildTransporteBadge({double fontSize = 14, double iconSize = 16}) {
+    final bool disponible = widget.publicacion.disponibilidadtransporte;
+    final Color colorPrincipal = disponible ? const Color(0xFF216A44) : Colors.grey.shade500;
+    final Color colorFondo = disponible ? const Color(0xFFE2ECE7) : Colors.grey.shade100;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: colorFondo,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colorPrincipal.withOpacity(0.4), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            disponible ? Icons.directions_bus : Icons.directions_bus_filled_outlined,
+            color: colorPrincipal,
+            size: iconSize,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            disponible ? 'Transporte incluido' : 'Sin transporte',
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w600,
+              color: colorPrincipal,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

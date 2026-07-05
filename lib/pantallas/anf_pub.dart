@@ -369,10 +369,51 @@ class _PantallaPubReservState extends State<PantallaPubReserv> {
 
   // Sin botón de reporte a nivel de publicación (vista del propio anfitrión); solo el título
   Widget _buildHeaderActions({required double fontSize}) {
-    return Text(
-      widget.publicacion.titulo,
-      style: TextStyle(fontFamily: 'Idiqlat', fontSize: fontSize, fontWeight: FontWeight.w800),
-      overflow: TextOverflow.ellipsis, maxLines: 2,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.publicacion.titulo,
+          style: TextStyle(fontFamily: 'Idiqlat', fontSize: fontSize, fontWeight: FontWeight.w800),
+          overflow: TextOverflow.ellipsis, maxLines: 2,
+        ),
+        const SizedBox(height: 8),
+        _buildTransporteBadge(),
+      ],
+    );
+  }
+
+  Widget _buildTransporteBadge({double fontSize = 14, double iconSize = 16}) {
+    final bool disponible = widget.publicacion.disponibilidadtransporte;
+    final Color colorPrincipal = disponible ? const Color(0xFF216A44) : Colors.grey.shade500;
+    final Color colorFondo = disponible ? const Color(0xFFE2ECE7) : Colors.grey.shade100;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: colorFondo,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colorPrincipal.withOpacity(0.4), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            disponible ? Icons.directions_bus : Icons.directions_bus_filled_outlined,
+            color: colorPrincipal,
+            size: iconSize,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            disponible ? 'Transporte incluido' : 'Sin transporte',
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w600,
+              color: colorPrincipal,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

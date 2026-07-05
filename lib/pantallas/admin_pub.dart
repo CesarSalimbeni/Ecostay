@@ -119,6 +119,40 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
     ];
   }
 
+  Widget _buildTransporteBadge({double fontSize = 14, double iconSize = 16}) {
+    final bool disponible = widget.publicacion.disponibilidadtransporte;
+    final Color colorPrincipal = disponible ? const Color(0xFF216A44) : Colors.grey.shade500;
+    final Color colorFondo = disponible ? const Color(0xFFE2ECE7) : Colors.grey.shade100;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: colorFondo,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colorPrincipal.withOpacity(0.4), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            disponible ? Icons.directions_bus : Icons.directions_bus_filled_outlined,
+            color: colorPrincipal,
+            size: iconSize,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            disponible ? 'Transporte incluido' : 'Sin transporte',
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w600,
+              color: colorPrincipal,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     double anchoPantalla = MediaQuery.of(context).size.width;
@@ -292,6 +326,8 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 2,
                                   ),
+                                  const SizedBox(height: 12),
+                                  _buildTransporteBadge(),
                                   const SizedBox(height: 24),
                                   Flex(
                                     direction: anchoPantalla > 600 ? Axis.horizontal : Axis.vertical,
@@ -353,7 +389,21 @@ class PantallaPubAdminState extends State<PantallaPubAdmin> {
                                         ),
                                       ),
                                     ],
-                                  )
+                                  ),
+                                  const SizedBox(height: 24),
+                                  Text(
+                                    'Descripción',
+                                    style: TextStyle(
+                                      fontSize: anchoPantalla > 600 ? 20 : 18,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    widget.publicacion.descripcion,
+                                    style: const TextStyle(fontSize: 16, color: Colors.black87, height: 1.5),
+                                  ),
                                 ],
                               ),
                             )
