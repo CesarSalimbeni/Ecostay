@@ -9,11 +9,8 @@ import 'package:ecostay/pantallas/admin_pub.dart';
 import 'package:ecostay/pantallas/admin_usuarios.dart';
 import 'package:ecostay/pantallas/estilo.dart';
 import 'package:ecostay/pantallas/pag_inicio.dart';
-import 'package:ecostay/pantallas/reserva_viaj_main.dart';
-import 'package:ecostay/pantallas/viaj_mis_reservas.dart';
 import 'package:ecostay/models/buscador_exploracion.dart'; 
 import 'package:flutter/material.dart';
-import 'viaj_perfil.dart';
 
 class AdminExplorar extends StatefulWidget {
   final Administrador administrador; 
@@ -119,9 +116,11 @@ class _AdminExplorarState extends State<AdminExplorar> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             final bool tieneUbicaciones = _ubicacionesDisponibles != null && _ubicacionesDisponibles.isNotEmpty;
+            double anchoPantalla = MediaQuery.of(context).size.width;
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), backgroundColor: ColorPalette.bg,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), 
+              backgroundColor: ColorPalette.bg,
               title: const Row(
                 children: [
                   Icon(Icons.tune, color: Color(0xFF216A44)),
@@ -129,7 +128,8 @@ class _AdminExplorarState extends State<AdminExplorar> {
                   Text('Filtros Inteligentes', style: TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Idiqlat')),
                 ],
               ),
-              content: SizedBox(width: 400,
+              content: SizedBox(
+                width: anchoPantalla > 500 ? 400 : anchoPantalla * 0.85, // Responsivo para el diálogo
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -137,7 +137,6 @@ class _AdminExplorarState extends State<AdminExplorar> {
                     children: [
                       const Text('Ubicación disponible:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                       const SizedBox(height: 8),
-                      
                       if (!tieneUbicaciones)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 10.0),
@@ -160,7 +159,6 @@ class _AdminExplorarState extends State<AdminExplorar> {
                           onChanged: (value) => setDialogState(() => tempUbicacion = value),
                         ),
                       const SizedBox(height: 20),
-
                       const Text('Rango de Precio (\$):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -185,8 +183,7 @@ class _AdminExplorarState extends State<AdminExplorar> {
                           const SizedBox(width: 15),
                           Expanded(
                             child: TextField(
-                              controller: pMaxController,
-                              keyboardType: TextInputType.number,
+                              controller: pMaxController, keyboardType: TextInputType.number,
                               decoration: InputDecoration(
                                 hintText: 'Max: \$${_precioMaxSugerido.toStringAsFixed(0)}',
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -196,7 +193,6 @@ class _AdminExplorarState extends State<AdminExplorar> {
                         ],
                       ),
                       const SizedBox(height: 20),
-
                       Text(
                         'Calificación Mínima: ${tempCalificacion == 0.0 ? "Cualquiera" : "${tempCalificacion.toStringAsFixed(1)} ★"}',
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -257,61 +253,125 @@ class _AdminExplorarState extends State<AdminExplorar> {
     );
   }
 
+  // Helper para cerrar sesión
+  Future<void> _logout(BuildContext context) async {
+    try {
+      await _gestionUsuario.cerrarSesion();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Sesión cerrada con éxito')),
+        );
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const PantallaInicio()),
+          (route) => false,
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al cerrar sesión: $e')),
+        );
+      }
+    }
+  }
+
+  // Construye la lista de navegación para reutilizar en Drawer u Horizontal Row
+  List<Widget> _buildNavItems(BuildContext context, {bool isVertical = false}) {
+    final double fontSize = isVertical ? 18 : 22;
+    return [
+      TextButton.icon(
+        onPressed: () {
+          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => HomeAdmin(administrador: widget.administrador)));
+        },
+        icon: Icon(Icons.dns, color: const Color(0xFF216A44), size: isVertical ? 24 : 28),
+        label: Text('Dashboard', style: TextStyle(color: const Color(0xFF216A44), fontSize: fontSize)),
+      ),
+      TextButton.icon(
+        onPressed: null,
+        icon: Icon(Icons.search, color: const Color(0xFF216A44), size: isVertical ? 24 : 28),
+        label: Text('Explorar', style: TextStyle(color: const Color(0xFF216A44), fontSize: fontSize, fontWeight: FontWeight.w900)),
+      ),
+      TextButton.icon(
+        onPressed: () {
+          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => AdminUsuarios(administrador: widget.administrador)));
+        },
+        icon: Icon(Icons.person_add_outlined, color: const Color(0xFF216A44), size: isVertical ? 24 : 28),
+        label: Text('Usuarios', style: TextStyle(color: const Color(0xFF216A44), fontSize: fontSize)),
+      ),
+      TextButton.icon(
+        onPressed: () {
+          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => AdminModeracion(administrador: widget.administrador)));
+        },
+        icon: Icon(Icons.shield_outlined, color: const Color(0xFF216A44), size: isVertical ? 24 : 28),
+        label: Text('Moderación', style: TextStyle(color: const Color(0xFF216A44), fontSize: fontSize)),
+      ),
+      TextButton.icon(
+        onPressed: () {
+          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => PerfilAdministrador(administrador: widget.administrador)));
+        },
+        icon: Icon(Icons.person_outline, color: const Color(0xFF216A44), size: isVertical ? 24 : 28),
+        label: Text('Perfil', style: TextStyle(color: const Color(0xFF216A44), fontSize: fontSize)),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
+    double anchoPantalla = MediaQuery.of(context).size.width;
+    bool esDesktop = anchoPantalla > 900;
+
     return Scaffold(
       backgroundColor: ColorPalette.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF), toolbarHeight: 90, leadingWidth: 120, 
-        centerTitle: true,
-        leading: Padding(padding: const EdgeInsets.only(left: 40.0),
-          child: Image.asset('assets/images/logo.jpg', fit: BoxFit.contain,),
-        ),
-        title: SearchBar(
-          controller: _searchController,
-          hintText: 'Buscar por título...', 
-          hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
-          leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
-          backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
-          elevation: const WidgetStatePropertyAll(0),
-          onChanged: (value) => _ejecutarBusqueda(), 
-        ),
+        backgroundColor: const Color(0xFFFFFFFF), 
+        toolbarHeight: esDesktop ? 90 : 70, 
+        centerTitle: esDesktop ? true : false,
+        leadingWidth: esDesktop ? 120 : null,
+        leading: esDesktop 
+          ? Padding(
+              padding: const EdgeInsets.only(left: 40.0),
+              child: Image.asset('assets/images/logo.jpg', fit: BoxFit.contain),
+            )
+          : null, // Muestra el botón de menú (hamburguesa) automáticamente si hay un Drawer en móviles
+        title: esDesktop 
+          ? Expanded(
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200, minWidth: 200),
+                child: SearchBar(
+                  controller: _searchController,
+                  hintText: 'Buscar por título...', 
+                  hintStyle: WidgetStateProperty.all(const TextStyle(color: Color(0xFF526F75))),
+                  leading: const Icon(Icons.search, color: Color(0xFF526F75)), 
+                  backgroundColor: WidgetStateProperty.all(ColorPalette.bg),
+                  elevation: const WidgetStatePropertyAll(0),
+                  onChanged: (value) => _ejecutarBusqueda(), 
+                ),
+              ),
+          )
+          : const Text('EcoStay Admin', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
         actions: [
-          Padding(padding: const EdgeInsets.only(right: 20.0),
+          Padding(padding: EdgeInsets.only(right: esDesktop ? 20.0 : 10.0),
             child: Tooltip(message: 'Cerrar sesión', preferBelow: true, verticalOffset: 25,
               textStyle: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
               decoration: BoxDecoration(color: const Color(0xFF216A44).withOpacity(0.95),
-                borderRadius: BorderRadius.circular(8),
-              ),
+                borderRadius: BorderRadius.circular(8),),
               child: InkWell(
-                onTap: () async {
-                  try {
-                    await _gestionUsuario.cerrarSesion();
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Sesión cerrada con éxito')),
-                      );
-                      Navigator.pushAndRemoveUntil(context,
-                        MaterialPageRoute(builder: (context) => const PantallaInicio()),
-                        (route) => false,
-                      );
-                    }
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Error al cerrar sesión: $e')),
-                      );
-                    }
-                  }
-                },
+                onTap: () => _logout(context),
                 borderRadius: BorderRadius.circular(12),
-                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                  child: Row(mainAxisSize: MainAxisSize.min,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(widget.administrador.nombre, overflow: TextOverflow.ellipsis, maxLines: 1, 
-                        style: const TextStyle(fontSize: 20, color: Colors.black),
-                      ),
-                      const SizedBox(width: 10),
+                      if (esDesktop) ...[
+                        Text(
+                          widget.administrador.nombre, 
+                          overflow: TextOverflow.ellipsis, 
+                          maxLines: 1, 
+                          style: const TextStyle(fontSize: 16, color: Colors.black),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
                       CircleAvatar(
                         backgroundColor: const Color(0xFF216A44),
                         backgroundImage: widget.administrador.imagenUrl != null && widget.administrador.imagenUrl!.isNotEmpty
@@ -329,78 +389,65 @@ class _AdminExplorarState extends State<AdminExplorar> {
           ),
         ],
       ),
-      body: Column(crossAxisAlignment: CrossAxisAlignment.start, 
-        children: [
-          Padding(padding: const EdgeInsets.only(top: 15),
-            child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, 
+      // Drawer responsivo para vistas móviles/tablets
+      drawer: !esDesktop 
+        ? Drawer(
+            child: ListView(
+              padding: EdgeInsets.zero,
               children: [
-                TextButton.icon(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => HomeAdmin(administrador: widget.administrador)),
-                    );
-                  },
-                  icon: const Icon(Icons.dns, color: Color(0xFF216A44), size: 28),
-                  label: const Text('Dashboard', style: TextStyle(color: Color(0xFF216A44), fontSize: 25)),
-                ),
-                TextButton.icon(
-                  onPressed: null,
-                  icon: const Icon(Icons.shield_outlined, color: Color(0xFF216A44), size: 28),
-                  label: const Text('Explorar', style: TextStyle(color: Color(0xFF216A44), fontSize: 25,
-                      fontWeight: FontWeight.w900,
-                    ),
+                UserAccountsDrawerHeader(
+                  decoration: const BoxDecoration(color: Color(0xFF216A44)),
+                  accountName: Text(widget.administrador.nombre),
+                  accountEmail: const Text("Administrador"),
+                  currentAccountPicture: CircleAvatar(
+                    backgroundImage: widget.administrador.imagenUrl != null && widget.administrador.imagenUrl!.isNotEmpty
+                        ? NetworkImage(widget.administrador.imagenUrl!)
+                        : null,
+                    child: widget.administrador.imagenUrl == null || widget.administrador.imagenUrl!.isEmpty
+                        ? const Icon(Icons.person, size: 40)
+                        : null,
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => AdminUsuarios(administrador: widget.administrador)),
-                    );
-                  },
-                  icon: const Icon(Icons.person_add_outlined, color: Color(0xFF216A44), size: 28),
-                  label: const Text('Usuarios', style: TextStyle(color: Color(0xFF216A44), fontSize: 25)),
-                ),
-                TextButton.icon(
-                  onPressed:() {
-                    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => AdminModeracion(administrador: widget.administrador)));
-                  },
-                  icon: const Icon(Icons.shield_outlined, color: Color(0xFF216A44), size: 28),
-                  label: const Text('Moderación', style: TextStyle(color: Color(0xFF216A44), fontSize: 25)),
-                ),
-                TextButton.icon(onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => PerfilAdministrador(administrador: widget.administrador)),
-                    );
-                  },
-                  icon: const Icon(Icons.person_outline, color: Color(0xFF216A44), size: 28),
-                  label: const Text('Perfil', style: TextStyle(color: Color(0xFF216A44), fontSize: 25,
-                  fontWeight: FontWeight.w900)),
-                ),
+                ..._buildNavItems(context, isVertical: true),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.logout, color: Colors.red),
+                  title: const Text('Cerrar Sesión', style: TextStyle(color: Colors.red)),
+                  onTap: () => _logout(context),
+                )
               ],
             ),
-          ),
+          )
+        : null,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start, 
+        children: [
+          if (esDesktop)
+            Padding(padding: const EdgeInsets.only(top: 15, bottom: 10),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, 
+                children: _buildNavItems(context),
+              ),
+            ),
 
           Expanded(
             child: SingleChildScrollView(
-              child: Center(
-                child: Padding(padding: const EdgeInsets.only(top: 30, bottom: 40),
-                  child: SizedBox(width: 992,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+                child: Center(
+                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
+                        
+                        // BARRA DE FILTROS RESPONSIVA
                         Container(padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                          child: Wrap(spacing: 12, runSpacing: 12,
+                            alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Expanded(flex: 4,
-                                child: Container(padding: const EdgeInsets.symmetric(horizontal: 12),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF5F7F2),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
+                              // Input Buscar
+                              SizedBox(width: esDesktop ? 350 : double.infinity,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  decoration: BoxDecoration(color: const Color(0xFFF5F7F2), borderRadius: BorderRadius.circular(12)),
                                   child: TextField(
                                     controller: _searchController,
                                     onChanged: (value) => _ejecutarBusqueda(),
@@ -413,14 +460,15 @@ class _AdminExplorarState extends State<AdminExplorar> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 12),
                               
-                              Expanded(flex: 2,
-                                child: Container(padding: const EdgeInsets.symmetric(horizontal: 12),
-                                  decoration: BoxDecoration(color: const Color(0xFFF5F7F2),
-                                    borderRadius: BorderRadius.circular(12),),
-                                  child: TextField(controller: _presupuestoController,
-                                    keyboardType: TextInputType.number, style: const TextStyle(color: Color(0xFF526F75)),
+                              // Input Presupuesto
+                              SizedBox(width: esDesktop ? 200 : double.infinity,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  decoration: BoxDecoration(color: const Color(0xFFF5F7F2), borderRadius: BorderRadius.circular(12)),
+                                  child: TextField(
+                                    controller: _presupuestoController, keyboardType: TextInputType.number, 
+                                    style: const TextStyle(color: Color(0xFF526F75)),
                                     onChanged: (value) {
                                       setState(() {
                                         _precioMax = double.tryParse(value);
@@ -429,39 +477,42 @@ class _AdminExplorarState extends State<AdminExplorar> {
                                     },
                                     decoration: const InputDecoration(
                                       icon: Icon(Icons.attach_money, color: Color(0xFF526F75), size: 20),
-                                      hintText: 'Presupuesto Máx',
-                                      hintStyle: TextStyle(color: Color(0xFF526F75)),
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.symmetric(vertical: 14),
+                                      hintText: 'Presupuesto Máx', hintStyle: TextStyle(color: Color(0xFF526F75)), 
+                                      border: InputBorder.none, contentPadding: EdgeInsets.symmetric(vertical: 14),
                                     ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 12),
                               
-                              OutlinedButton(
-                                onPressed: () => _mostrarPopUpFiltros(context),
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: Colors.black, width: 1.2),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                                ),
-                                child: Text(
-                                  _ubicacionSeleccionada != null || _calificacionMin != null || _precioMin != null || _precioMax != null
-                                      ? 'Filtros (*)' 
-                                      : 'Filtros', 
-                                  style: const TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.w500),
+                              // Botón de más filtros
+                              SizedBox(width: esDesktop ? null : double.infinity,
+                                child: OutlinedButton(
+                                  onPressed: () => _mostrarPopUpFiltros(context),
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(color: Colors.black, width: 1.2),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                                  ),
+                                  child: Text(
+                                    _ubicacionSeleccionada != null || _calificacionMin != null || _precioMin != null || _precioMax != null
+                                        ? 'Filtros (*)' 
+                                        : 'Filtros', 
+                                    style: const TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.w500),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              ElevatedButton(
-                                onPressed: () => _ejecutarBusqueda(),
-                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF216A44), 
-                                  foregroundColor: Colors.white, elevation: 0,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                              
+                              // Botón buscar definitivo
+                              SizedBox(width: esDesktop ? null : double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: () => _ejecutarBusqueda(),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF216A44), foregroundColor: Colors.white, 
+                                    elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                                  ),
+                                  child: const Text('Buscar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                                 ),
-                                child: const Text('Buscar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                               ),
                             ],
                           ),
@@ -469,7 +520,9 @@ class _AdminExplorarState extends State<AdminExplorar> {
                         
                         const SizedBox(height: 35),
 
-                        FutureBuilder<List<Publicacion>>(future: _publicacionesFuture,
+                        // FUTURES Y CARDS ADAPTATIVAS (Uso de LayoutBuilder)
+                        FutureBuilder<List<Publicacion>>(
+                          future: _publicacionesFuture,
                           builder: (context, snapshot) {
                             if (snapshot.connectionState == ConnectionState.waiting) {
                               return const Center(
@@ -492,29 +545,42 @@ class _AdminExplorarState extends State<AdminExplorar> {
 
                             final listado = snapshot.data!;
 
-                            return Wrap(spacing: 16, runSpacing: 16,
-                              children: listado.map((publicacion) {
-                                return SizedBox(width: (992 - 32) / 3, 
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      Navigator.push(context,
-                                        MaterialPageRoute(
-                                          builder: (context) => PantallaPubAdmin(publicacion: publicacion,
-                                            administrador: widget.administrador,
-                                          ),
+                            return LayoutBuilder(
+                              builder: (context, constraints) {
+                                int columnas = 1;
+                                if (constraints.maxWidth > 900) {
+                                  columnas = 3;
+                                } else if (constraints.maxWidth > 600) {
+                                  columnas = 2;
+                                }
+
+                                double anchoTarjeta = (constraints.maxWidth - (16 * (columnas - 1))) / columnas;
+
+                                return Wrap(spacing: 16, runSpacing: 16,
+                                  children: listado.map((publicacion) {
+                                    return SizedBox(width: anchoTarjeta, 
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          Navigator.push(context,
+                                            MaterialPageRoute(
+                                              builder: (context) => PantallaPubAdmin(
+                                                publicacion: publicacion, administrador: widget.administrador,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        child: _buildDestinationCard(
+                                          publicacion.titulo, 
+                                          publicacion.ubicacion, 
+                                          '\$${publicacion.precio}', 
+                                          publicacion.imagenUrl ?? 'assets/images/los_roques.jpg',
+                                          publicacion.calificacionPromedio.toStringAsFixed(1),
                                         ),
-                                      );
-                                    },
-                                    child: _buildDestinationCard(
-                                      publicacion.titulo, 
-                                      publicacion.ubicacion, 
-                                      '\$${publicacion.precio}', 
-                                      publicacion.imagenUrl ?? 'assets/images/los_roques.jpg',
-                                      publicacion.calificacionPromedio.toStringAsFixed(1),
-                                    ),
-                                  ),
+                                      ),
+                                    );
+                                  }).toList(),
                                 );
-                              }).toList(),
+                              },
                             );
                           },
                         ),
@@ -532,8 +598,8 @@ class _AdminExplorarState extends State<AdminExplorar> {
 
   Widget _buildDestinationCard(String title, String location, String price, String imagePath, String rating) {
     return Container(
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24),
-        boxShadow: [
+      decoration: BoxDecoration(
+        color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: [
           BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))
         ]
       ),
@@ -545,29 +611,27 @@ class _AdminExplorarState extends State<AdminExplorar> {
                 child: imagePath.startsWith('http')
                     ? Image.network(
                         imagePath, height: 200, width: double.infinity, fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(height: 200, color: Colors.grey[300], 
-                        child: const Icon(Icons.image, size: 50)),
+                        errorBuilder: (context, error, stackTrace) => Container(height: 200, color: Colors.grey[300], child: const Icon(Icons.image, size: 50)),
                       )
                     : Image.asset(
                         imagePath, height: 200, width: double.infinity, fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(height: 200, color: Colors.grey[300], 
-                        child: const Icon(Icons.image, size: 50)),
+                        errorBuilder: (context, error, stackTrace) => Container(height: 200, color: Colors.grey[300], child: const Icon(Icons.image, size: 50)),
                       ),
               ),
               Positioned(top: 12, right: 12,
-                child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(color: const Color(0xFFC2DC77), borderRadius: BorderRadius.circular(12)),
                   child: Text(rating, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14)),
                 ),
               ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
+          Padding(padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: const TextStyle(fontSize: 22, fontFamily: 'Idiqlat', color: Colors.black, 
-                fontWeight: FontWeight.w800)),
+                  fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
                 Text(location, style: const TextStyle(color: Color(0xFF6E867A), fontSize: 14)),
                 const SizedBox(height: 10),
