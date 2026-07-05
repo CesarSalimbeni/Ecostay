@@ -59803,7 +59803,7 @@ s=f?7:9
 break
 case 7:a5=n.z.a
 s=10
-return A.j(m.FQ(a5,A.a5(["titulo",g.a,"descripcion",a3.a,"precio",A.y5(a4.a),"ubicacion",d.a.a,"politicaCancelacion",a0.a.a,"disponibilidadtransporte",c.a,"estilo",j,"cuposMax",k],a1,a2)),$async$$0)
+return A.j(m.FQ(a5,A.a5(["titulo",g.a,"descripcion",a3.a,"precio",A.y5(a4.a),"ubicacion",d.a.a,"politicaCancelacion",a0.a.a,"transporte",c.a,"estilo",j,"cuposMax",k],a1,a2)),$async$$0)
 case 10:g=c.b
 s=g!=null?11:12
 break
